@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coming — Portal del Cliente</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6fa;--white:#fff;--border:#e2e6f0;
+  --text:#1a1d2e;--text2:#6b7280;--muted:#9ca3af;
+  --primary:#1a1d2e;--gold:#f0b429;--gold2:#fcd34d;
+  --green:#10b981;--red:#ef4444;--blue:#3b82f6;
+  --r:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── LOGIN ── */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--primary)}
+.login-box{background:var(--white);border-radius:16px;padding:40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.login-logo{font-size:26px;font-weight:700;margin-bottom:4px}
+.login-logo span{color:var(--gold)}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.login-field input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;color:var(--text);background:var(--bg);transition:.2s}
+.login-field input:focus{border-color:var(--gold)}
+.btn-login{width:100%;padding:12px;background:var(--primary);color:#fff;font-weight:600;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;margin-top:8px}
+.btn-login:hover{background:#2d3150}
+.login-err{font-size:12px;color:var(--red);margin-top:10px;text-align:center;display:none}
+.login-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:16px}
+
+/* ── NAVBAR ── */
+.navbar{background:var(--primary);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-logo{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.nav-logo span{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-account{font-size:12px;color:rgba(255,255,255,.5)}
+.nav-account strong{color:rgba(255,255,255,.9);font-size:13px}
+.btn-logout{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:none;padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.btn-logout:hover{background:rgba(255,255,255,.15);color:#fff}
+
+/* ── MAIN ── */
+.main{max-width:1200px;margin:0 auto;padding:28px 24px}
+.app{display:none}
+
+/* ── BALANCE ROW ── */
+.balance-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.balance-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.balance-card.main-card{background:var(--primary);border-color:var(--primary);color:#fff}
+.bc-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.main-card .bc-label{color:rgba(255,255,255,.5)}
+.bc-val{font-size:28px;font-weight:700;color:var(--text)}
+.main-card .bc-val{color:var(--gold);font-size:32px}
+.bc-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.main-card .bc-sub{color:rgba(255,255,255,.4)}
+.bc-val.green{color:var(--green)}
+.bc-val.red{color:var(--red)}
+.bc-val.blue{color:var(--blue)}
+
+/* ── GRID ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+
+/* ── CARD ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-size:14px;font-weight:600}
+.card-head span{font-size:12px;color:var(--muted)}
+.card-body{padding:20px}
+
+/* ── MARKET BARS ── */
+.market-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px}
+.market-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.market-item:hover{border-color:var(--gold);background:#fffdf5}
+.market-item.selected{border-color:var(--gold);background:#fffdf5;box-shadow:0 0 0 2px rgba(240,180,41,.2)}
+.mi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mi-sym{font-weight:700;font-size:13px}
+.mi-price{font-size:13px;font-weight:600}
+.mi-price.up{color:var(--green)}
+.mi-price.down{color:var(--red)}
+.bar-wrap{height:32px;background:#f0f2f7;border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s ease, background .3s}
+.mi-change{font-size:11px;margin-top:5px;font-weight:600}
+.mi-change.up{color:var(--green)}
+.mi-change.down{color:var(--red)}
+
+/* ── TRADE PANEL ── */
+.trade-panel{}
+.asset-selected{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.asset-name{font-weight:700;font-size:15px}
+.asset-price{font-size:15px;font-weight:600;color:var(--blue)}
+.dir-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.dir-btn{padding:12px;border:2px solid var(--border);border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;background:var(--white);font-family:'Inter',sans-serif}
+.dir-btn.buy{color:var(--green)}
+.dir-btn.buy.active{background:var(--green);border-color:var(--green);color:#fff}
+.dir-btn.sell{color:var(--red)}
+.dir-btn.sell.active{background:var(--red);border-color:var(--red);color:#fff}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.field input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;color:var(--text);transition:.2s}
+.field input:focus{border-color:var(--gold)}
+.btn-trade{width:100%;padding:13px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.btn-trade.buy{background:var(--green);color:#fff}
+.btn-trade.buy:hover{background:#0ea472}
+.btn-trade.sell{background:var(--red);color:#fff}
+.btn-trade.sell:hover{background:#dc2626}
+.btn-trade:disabled{opacity:.5;cursor:not-allowed}
+.trade-summary{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+
+/* ── OPEN TRADES ── */
+.open-trade{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.ot-asset{font-weight:700;font-size:14px;flex:1}
+.ot-dir{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700}
+.ot-dir.buy{background:#d1fae5;color:#065f46}
+.ot-dir.sell{background:#fee2e2;color:#991b1b}
+.ot-amount{font-size:13px;color:var(--text2)}
+.ot-pnl{font-weight:700;font-size:13px;min-width:70px;text-align:right}
+.ot-pnl.up{color:var(--green)}
+.ot-pnl.down{color:var(--red)}
+.btn-close-trade{padding:5px 12px;background:var(--primary);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.btn-close-trade:hover{background:#2d3150}
+
+/* ── TX TABLE ── */
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 16px;text-align:left;background:var(--bg)}
+td{padding:10px 16px;border-bottom:1px solid var(--border);font-size:12px}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.green{background:#d1fae5;color:#065f46}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.blue{background:#dbeafe;color:#1e40af}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--primary);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;transform:translateY(80px);opacity:0;transition:.3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">Coming<span>.</span></div>
+    <div class="login-sub">Ingresá con tus credenciales de acceso</div>
+    <div class="login-field">
+      <label>Número de cuenta</label>
+      <input id="loginAcc" placeholder="CMG-1001" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Ingresar</button>
+    <div class="login-err" id="loginErr">Credenciales incorrectas. Verificá con tu asesor.</div>
+    <div class="login-hint">¿Necesitás ayuda? Contactá a tu asesor.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <nav class="navbar">
+    <div class="nav-logo">Coming<span>.</span></div>
+    <div class="nav-right">
+      <div class="nav-account">
+        <div id="navName">—</div>
+        <div class="nav-account" id="navAcc" style="font-size:11px"></div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- BALANCE -->
+    <div class="balance-row" id="balanceRow">
+      <div class="balance-card main-card">
+        <div class="bc-label">Balance disponible</div>
+        <div class="bc-val" id="balCapital">$0.00</div>
+        <div class="bc-sub" id="balSub">Capital inicial: $0.00</div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">Rendimiento</div>
+        <div class="bc-val" id="balPnl">$0.00</div>
+        <div class="bc-sub">P&L acumulado</div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">Operaciones</div>
+        <div class="bc-val blue" id="balTrades">0</div>
+        <div class="bc-sub">Posiciones abiertas</div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">Variación</div>
+        <div class="bc-val" id="balVar">0.00%</div>
+        <div class="bc-sub">vs. capital inicial</div>
+      </div>
+    </div>
+
+    <!-- GRID PRINCIPAL -->
+    <div class="grid-3">
+      <!-- IZQUIERDA: mercado + trades abiertos -->
+      <div>
+        <!-- MERCADO -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-head"><h3>Mercados en tiempo real</h3><span id="mktTime">—</span></div>
+          <div class="market-grid" id="marketGrid"></div>
+        </div>
+        <!-- OPERACIONES ABIERTAS -->
+        <div class="card">
+          <div class="card-head"><h3>Posiciones abiertas</h3><span id="openCount">0</span></div>
+          <div class="card-body" id="openTrades">
+            <div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">No hay posiciones abiertas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DERECHA: panel de operación -->
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-head"><h3>Nueva operación</h3></div>
+          <div class="card-body">
+            <div class="asset-selected">
+              <div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Activo seleccionado</div>
+                <div class="asset-name" id="selectedAsset">BTC/USDT</div>
+              </div>
+              <div class="asset-price" id="selectedPrice">$—</div>
+            </div>
+            <div class="dir-btns">
+              <button class="dir-btn buy active" id="btnBuy" onclick="setDir('buy')">▲ COMPRAR</button>
+              <button class="dir-btn sell" id="btnSell" onclick="setDir('sell')">▼ VENDER</button>
+            </div>
+            <div class="field">
+              <label>Monto a invertir (USD)</label>
+              <input type="number" id="tradeAmount" placeholder="100" min="10" oninput="updateSummary()">
+            </div>
+            <div class="trade-summary" id="tradeSummary">Seleccioná un activo y monto</div>
+            <button class="btn-trade buy" id="btnTrade" onclick="openTrade()">Abrir operación</button>
+          </div>
+        </div>
+
+        <!-- HISTORIAL -->
+        <div class="card">
+          <div class="card-head"><h3>Últimas transacciones</h3></div>
+          <table>
+            <thead><tr><th>Tipo</th><th>Monto</th><th>Fecha</th></tr></thead>
+            <tbody id="txTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = 'https://coming-api.elvisrobertocaceres.workers.dev';
+var token = localStorage.getItem('coming_client_token');
+var dashboard = {};
+var selectedAsset = 'BTCUSDT';
+var selectedDir = 'buy';
+var prices = {};
+var barHistory = {};
+
+// ── ASSETS ──
+var ASSETS = [
+  { sym:'BTCUSDT', label:'BTC/USDT', base:65000, sim:false },
+  { sym:'ETHUSDT', label:'ETH/USDT', base:3200,  sim:false },
+  { sym:'XAUUSD',  label:'ORO/USD',  base:2330,  sim:true  },
+  { sym:'EURUSD',  label:'EUR/USD',  base:1.085, sim:true  },
+  { sym:'AAPL',    label:'AAPL',     base:189,   sim:true  },
+  { sym:'TSLA',    label:'TSLA',     base:175,   sim:true  },
+];
+
+ASSETS.forEach(function(a) {
+  prices[a.sym] = a.base;
+  barHistory[a.sym] = { pct: 50, dir: 'up' };
+});
+
+// ── INIT ──
+window.onload = function() {
+  if (token) {
+    showApp();
+    loadDashboard();
+  }
+  startPrices();
+  renderMarket();
+};
+
+function showApp() {
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+// ── LOGIN ──
+async function doLogin() {
+  var acc = document.getElementById('loginAcc').value.trim().toUpperCase();
+  var pw = document.getElementById('loginPass').value;
+  document.getElementById('loginErr').style.display = 'none';
+  try {
+    var res = await fetch(API + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accountNumber: acc, password: pw })
+    });
+    var data = await res.json();
+    if (!res.ok || data.role !== 'client') {
+      document.getElementById('loginErr').style.display = 'block';
+      return;
+    }
+    token = data.token;
+    localStorage.setItem('coming_client_token', token);
+    showApp();
+    loadDashboard();
+  } catch(e) {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('coming_client_token');
+  location.reload();
+}
+
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+}
+
+// ── DASHBOARD ──
+async function loadDashboard() {
+  try {
+    var res = await fetch(API + '/client/dashboard', { headers: authHeaders() });
+    if (res.status === 401) { doLogout(); return; }
+    dashboard = await res.json();
+
+    document.getElementById('navName').innerHTML = '<strong>' + dashboard.nombre + ' ' + dashboard.apellido + '</strong>';
+    document.getElementById('navAcc').textContent = dashboard.accountNumber;
+
+    var cap = dashboard.capital || 0;
+    var ini = dashboard.capitalInicial || 0;
+    var pnl = dashboard.pnlTotal || 0;
+    var varPct = ini > 0 ? ((cap - ini) / ini * 100) : 0;
+
+    document.getElementById('balCapital').textContent = '$' + cap.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('balSub').textContent = 'Capital inicial: $' + ini.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    var pnlEl = document.getElementById('balPnl');
+    pnlEl.textContent = (pnl >= 0 ? '+' : '') + '$' + pnl.toFixed(2);
+    pnlEl.className = 'bc-val ' + (pnl >= 0 ? 'green' : 'red');
+
+    document.getElementById('balTrades').textContent = (dashboard.openTrades || []).length;
+
+    var varEl = document.getElementById('balVar');
+    varEl.textContent = (varPct >= 0 ? '+' : '') + varPct.toFixed(2) + '%';
+    varEl.className = 'bc-val ' + (varPct >= 0 ? 'green' : 'red');
+
+    renderOpenTrades(dashboard.openTrades || []);
+    renderTxTable(dashboard.transactions || []);
+  } catch(e) { console.error(e); }
+}
+
+// ── MARKET ──
+function renderMarket() {
+  var grid = document.getElementById('marketGrid');
+  grid.innerHTML = ASSETS.map(function(a) {
+    return '<div class="market-item' + (a.sym === selectedAsset ? ' selected' : '') + '" onclick="selectAsset(\'' + a.sym + '\')" id="mi-' + a.sym + '">' +
+      '<div class="mi-top"><span class="mi-sym">' + a.label + '</span><span class="mi-price up" id="mp-' + a.sym + '">$' + formatPrice(prices[a.sym]) + '</span></div>' +
+      '<div class="bar-wrap"><div class="bar-fill" id="bar-' + a.sym + '" style="width:50%;background:var(--green)"></div></div>' +
+      '<div class="mi-change up" id="mc-' + a.sym + '">+0.00%</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('mktTime').textContent = new Date().toLocaleTimeString('es-AR');
+}
+
+function updateMarketItem(sym, newPrice, oldPrice) {
+  var pEl = document.getElementById('mp-' + sym);
+  var bEl = document.getElementById('bar-' + sym);
+  var cEl = document.getElementById('mc-' + sym);
+  if (!pEl) return;
+
+  var isUp = newPrice >= oldPrice;
+  var chgPct = ((newPrice - oldPrice) / oldPrice * 100);
+
+  pEl.textContent = '$' + formatPrice(newPrice);
+  pEl.className = 'mi-price ' + (isUp ? 'up' : 'down');
+
+  // Bar: ranura histórica ±2% del precio base
+  var h = barHistory[sym];
+  var change = (Math.random() - 0.48) * 3;
+  h.pct = Math.max(5, Math.min(95, h.pct + change));
+  bEl.style.width = h.pct + '%';
+  bEl.style.background = isUp ? 'var(--green)' : 'var(--red)';
+
+  cEl.textContent = (chgPct >= 0 ? '+' : '') + chgPct.toFixed(3) + '%';
+  cEl.className = 'mi-change ' + (isUp ? 'up' : 'down');
+
+  document.getElementById('mktTime').textContent = new Date().toLocaleTimeString('es-AR');
+
+  if (sym === selectedAsset) {
+    document.getElementById('selectedPrice').textContent = '$' + formatPrice(newPrice);
+  }
+}
+
+// ── PRICE ENGINE ──
+function startPrices() {
+  // Binance WS for crypto
+  try {
+    var streams = ['btcusdt','ethusdt'].map(s => s + '@trade').join('/');
+    var ws = new WebSocket('wss://stream.binance.com:9443/stream?streams=' + streams);
+    ws.onmessage = function(e) {
+      var msg = JSON.parse(e.data);
+      if (!msg.data) return;
+      var sym = msg.data.s;
+      var newP = parseFloat(msg.data.p);
+      var old = prices[sym] || newP;
+      prices[sym] = newP;
+      updateMarketItem(sym, newP, old);
+    };
+    ws.onerror = function() { startSimPrices(); };
+  } catch(e) { startSimPrices(); }
+
+  // Sim prices for others
+  setInterval(function() {
+    ['XAUUSD','EURUSD','AAPL','TSLA'].forEach(function(sym) {
+      var a = ASSETS.find(x => x.sym === sym);
+      if (!a) return;
+      var old = prices[sym];
+      var volatility = sym === 'EURUSD' ? 0.0003 : sym === 'XAUUSD' ? 0.8 : 0.5;
+      var change = (Math.random() - 0.5) * 2 * volatility;
+      prices[sym] = Math.max(old * 0.95, Math.min(old * 1.05, old + change));
+      updateMarketItem(sym, prices[sym], old);
+    });
+  }, 1500);
+}
+
+function startSimPrices() {
+  setInterval(function() {
+    ASSETS.forEach(function(a) {
+      var old = prices[a.sym];
+      var vol = a.base > 1000 ? a.base * 0.002 : a.base > 10 ? a.base * 0.001 : 0.0005;
+      prices[a.sym] = old + (Math.random() - 0.5) * 2 * vol;
+      updateMarketItem(a.sym, prices[a.sym], old);
+    });
+  }, 1200);
+}
+
+// ── SELECT ASSET ──
+function selectAsset(sym) {
+  selectedAsset = sym;
+  document.querySelectorAll('.market-item').forEach(m => m.classList.remove('selected'));
+  var el = document.getElementById('mi-' + sym);
+  if (el) el.classList.add('selected');
+  var a = ASSETS.find(x => x.sym === sym);
+  document.getElementById('selectedAsset').textContent = a ? a.label : sym;
+  document.getElementById('selectedPrice').textContent = '$' + formatPrice(prices[sym]);
+  updateSummary();
+}
+
+// ── TRADE ──
+function setDir(dir) {
+  selectedDir = dir;
+  document.getElementById('btnBuy').classList.toggle('active', dir === 'buy');
+  document.getElementById('btnSell').classList.toggle('active', dir === 'sell');
+  document.getElementById('btnTrade').className = 'btn-trade ' + dir;
+  document.getElementById('btnTrade').textContent = dir === 'buy' ? 'Abrir COMPRA' : 'Abrir VENTA';
+  updateSummary();
+}
+
+function updateSummary() {
+  var amt = parseFloat(document.getElementById('tradeAmount').value) || 0;
+  var price = prices[selectedAsset] || 0;
+  var a = ASSETS.find(x => x.sym === selectedAsset);
+  if (amt > 0 && price > 0) {
+    document.getElementById('tradeSummary').textContent =
+      (selectedDir === 'buy' ? '▲ COMPRA' : '▼ VENTA') + ' ' + (a ? a.label : selectedAsset) +
+      ' — $' + amt.toFixed(2) + ' USD al precio $' + formatPrice(price);
+  } else {
+    document.getElementById('tradeSummary').textContent = 'Ingresá el monto a invertir';
+  }
+}
+
+async function openTrade() {
+  var amount = parseFloat(document.getElementById('tradeAmount').value);
+  if (!amount || amount < 10) { showToast('Monto mínimo: $10 USD','error'); return; }
+  if (amount > (dashboard.capital || 0)) { showToast('Capital insuficiente','error'); return; }
+  var entryPrice = prices[selectedAsset];
+  var btn = document.getElementById('btnTrade');
+  btn.disabled = true;
+  btn.textContent = 'Procesando...';
+  try {
+    var res = await fetch(API + '/client/trade', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ asset: selectedAsset, direction: selectedDir, amount, entryPrice })
+    });
+    var data = await res.json();
+    if (!res.ok) { showToast(data.error || 'Error al abrir operación','error'); }
+    else {
+      showToast('Operación abierta correctamente','success');
+      document.getElementById('tradeAmount').value = '';
+      loadDashboard();
+    }
+  } catch(e) { showToast('Error de conexión','error'); }
+  finally {
+    btn.disabled = false;
+    setDir(selectedDir);
+  }
+}
+
+async function closeTrade(id) {
+  var exitPrice = prices[selectedAsset];
+  // Find trade's asset
+  var trade = (dashboard.openTrades || []).find(t => t.id == id);
+  if (trade) exitPrice = prices[trade.asset] || exitPrice;
+  try {
+    var res = await fetch(API + '/client/close-trade/' + id, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ exitPrice })
+    });
+    var data = await res.json();
+    if (!res.ok) { showToast(data.error || 'Error','error'); return; }
+    var pnl = data.pnl;
+    showToast('Operación cerrada. P&L: ' + (pnl >= 0 ? '+' : '') + '$' + pnl.toFixed(2), pnl >= 0 ? 'success' : 'error');
+    loadDashboard();
+  } catch(e) { showToast('Error de conexión','error'); }
+}
+
+// ── RENDER OPEN TRADES ──
+function renderOpenTrades(trades) {
+  document.getElementById('openCount').textContent = trades.length;
+  var el = document.getElementById('openTrades');
+  if (!trades.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">No hay posiciones abiertas</div>';
+    return;
+  }
+  el.innerHTML = trades.map(function(t) {
+    var curPrice = prices[t.asset] || t.entry_price;
+    var diff = curPrice - t.entry_price;
+    var pnl = t.direction === 'buy' ? (diff / t.entry_price) * t.amount : (-diff / t.entry_price) * t.amount;
+    var a = ASSETS.find(x => x.sym === t.asset);
+    return '<div class="open-trade">' +
+      '<div class="ot-asset">' + (a ? a.label : t.asset) + '</div>' +
+      '<span class="ot-dir ' + t.direction + '">' + t.direction.toUpperCase() + '</span>' +
+      '<span class="ot-amount">$' + t.amount.toFixed(2) + '</span>' +
+      '<span class="ot-pnl ' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + '$' + pnl.toFixed(2) + '</span>' +
+      '<button class="btn-close-trade" onclick="closeTrade(' + t.id + ')">Cerrar</button>' +
+    '</div>';
+  }).join('');
+}
+
+// ── RENDER TX ──
+function renderTxTable(txs) {
+  var labels = {deposit:'Depósito',withdrawal:'Retiro',profit:'Ganancia',loss:'Pérdida',trade_open:'Trade abierto'};
+  var colors = {deposit:'green',withdrawal:'red',profit:'green',loss:'red',trade_open:'blue'};
+  document.getElementById('txTable').innerHTML = txs.slice(0,10).map(function(t) {
+    return '<tr>' +
+      '<td><span class="badge ' + (colors[t.type]||'blue') + '">' + (labels[t.type]||t.type) + '</span></td>' +
+      '<td><strong>$' + t.amount.toFixed(2) + '</strong></td>' +
+      '<td style="color:var(--muted)">' + t.created_at.slice(0,16).replace('T',' ') + '</td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:16px">Sin movimientos</td></tr>';
+}
+
+// ── HELPERS ──
+function formatPrice(p) {
+  if (!p) return '—';
+  if (p < 10) return p.toFixed(5);
+  if (p < 100) return p.toFixed(3);
+  return p.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type||'');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3500);
+}
+
+// Auto-refresh P&L of open trades every 3s
+setInterval(function() {
+  if (dashboard.openTrades && dashboard.openTrades.length) renderOpenTrades(dashboard.openTrades);
+}, 3000);
+</script>
+</body>
+</html>

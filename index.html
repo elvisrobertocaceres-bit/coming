@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coming — Inversiones con IA y asesoría personalizada</title>
+<meta name="description" content="Coming combina inteligencia artificial con asesores expertos para hacer crecer tu capital en los mercados financieros globales.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f8f9fc;--bg3:#f0f2f8;
+  --primary:#1a1d2e;--gold:#f0b429;--gold2:#fbbf24;
+  --text:#1a1d2e;--text2:#4b5563;--muted:#9ca3af;
+  --border:#e5e7eb;--green:#10b981;--red:#ef4444;
+  --r:12px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.6;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-size:20px;font-weight:800;color:var(--primary);letter-spacing:-.02em}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:14px;color:var(--text2);text-decoration:none;font-weight:500;transition:.2s}
+.nav-links a:hover{color:var(--primary)}
+.nav-cta{background:var(--primary);color:#fff;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;transition:.2s}
+.nav-cta:hover{background:#2d3150;color:#fff}
+.nav-login{font-size:13px;color:var(--text2);text-decoration:none;font-weight:500;margin-right:4px}
+
+.container{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ── HERO ── */
+.hero{padding:130px 0 80px;background:linear-gradient(160deg,#fff 60%,#fffbf0 100%)}
+.hero-inner{display:grid;grid-template-columns:1fr 420px;gap:60px;align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:40px;padding:5px 14px;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:20px}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-bottom:20px}
+h1 .gold{color:var(--gold)}
+h1 .line2{display:block;font-size:.8em;font-weight:600;color:var(--text2);margin-top:6px}
+.hero-desc{font-size:17px;color:var(--text2);line-height:1.65;margin-bottom:32px;max-width:480px}
+.hero-btns{display:flex;align-items:center;gap:14px;margin-bottom:36px;flex-wrap:wrap}
+.btn-primary{background:var(--primary);color:#fff;padding:13px 28px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;transition:.2s;border:none;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-primary:hover{background:#2d3150}
+.btn-outline{background:transparent;color:var(--primary);padding:13px 28px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;transition:.2s;border:1.5px solid var(--border)}
+.btn-outline:hover{border-color:var(--primary)}
+.hero-proof{display:flex;gap:32px;flex-wrap:wrap}
+.proof-item{display:flex;flex-direction:column}
+.proof-val{font-size:22px;font-weight:800;color:var(--primary)}
+.proof-val .g{color:var(--gold)}
+.proof-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+/* ── HERO CARD ── */
+.hero-card{background:var(--primary);border-radius:20px;padding:28px;color:#fff}
+.hc-title{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:20px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.hc-balance{font-size:36px;font-weight:800;color:var(--gold);margin-bottom:4px}
+.hc-sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:24px}
+.hc-bars{display:flex;gap:6px;align-items:flex-end;height:60px;margin-bottom:16px}
+.hc-bar{flex:1;border-radius:3px 3px 0 0;transition:height .4s}
+.hc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hc-metric{background:rgba(255,255,255,.06);border-radius:8px;padding:10px 12px}
+.hc-metric-val{font-size:16px;font-weight:700}
+.hc-metric-val.green{color:#34d399}
+.hc-metric-val.gold{color:var(--gold)}
+.hc-metric-label{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+
+/* ── TICKER ── */
+.ticker-section{background:var(--primary);padding:12px 0;overflow:hidden;border-top:1px solid rgba(255,255,255,.05)}
+.ticker-track{display:flex;gap:40px;animation:tick 30s linear infinite;width:max-content}
+.ticker-item{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;color:rgba(255,255,255,.6)}
+.ticker-sym{font-weight:700;color:#fff}
+.ticker-up{color:#34d399}
+.ticker-down{color:#f87171}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTION ── */
+section{padding:80px 0}
+.section-tag{display:inline-block;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:14px}
+.section-title{font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+.section-title .gold{color:var(--gold)}
+.section-desc{font-size:16px;color:var(--text2);max-width:540px;margin-bottom:48px}
+.text-center{text-align:center}
+.text-center .section-desc{margin:0 auto 48px}
+
+/* ── HYBRID ── */
+.hybrid-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.hybrid-card{border:1.5px solid var(--border);border-radius:16px;padding:32px;position:relative;overflow:hidden;transition:.2s}
+.hybrid-card:hover{border-color:var(--gold);box-shadow:0 4px 24px rgba(240,180,41,.1)}
+.hybrid-card.featured{background:var(--primary);border-color:var(--primary)}
+.hybrid-card.featured *{color:#fff}
+.hybrid-icon{font-size:36px;margin-bottom:16px}
+.hybrid-title{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.hybrid-desc{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:20px}
+.hybrid-card.featured .hybrid-title,.hybrid-card.featured .hybrid-desc{color:rgba(255,255,255,.9)}
+.hybrid-features{display:flex;flex-direction:column;gap:8px}
+.hf-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.hf-item::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.hybrid-card.featured .hf-item{color:rgba(255,255,255,.7)}
+.hybrid-badge{position:absolute;top:20px;right:20px;background:var(--gold);color:#000;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+
+/* ── NUMBERS ── */
+.numbers{background:var(--primary);padding:60px 0}
+.numbers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;text-align:center}
+.num-col{padding:20px;border-right:1px solid rgba(255,255,255,.08)}
+.num-col:last-child{border-right:none}
+.num-val{font-size:40px;font-weight:800;color:var(--gold)}
+.num-val .s{font-size:24px}
+.num-label{font-size:12px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+
+/* ── HOW ── */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative}
+.steps::before{content:'';position:absolute;top:26px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.step{text-align:center;position:relative;z-index:1}
+.step-num{width:52px;height:52px;border-radius:50%;background:var(--bg3);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--gold);margin:0 auto 16px}
+.step-title{font-weight:700;font-size:14px;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--text2);line-height:1.55}
+
+/* ── FORM ── */
+.form-section{background:var(--bg2);padding:80px 0;border-top:1px solid var(--border)}
+.form-inner{display:grid;grid-template-columns:1fr 480px;gap:60px;align-items:start}
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:36px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.form-card-title{font-size:20px;font-weight:700;margin-bottom:4px}
+.form-card-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.field input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;color:var(--text);transition:.2s}
+.field input:focus{border-color:var(--gold)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone-wrap{display:flex;gap:8px}
+.cc-btn{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;flex-shrink:0;transition:.2s;position:relative}
+.cc-btn:hover{border-color:var(--gold)}
+.cc-dropdown{position:absolute;top:calc(100% + 4px);left:0;width:220px;background:#fff;border:1px solid var(--border);border-radius:10px;z-index:50;display:none;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.12);max-height:200px;overflow:hidden}
+.cc-dropdown.open{display:flex}
+.cc-search{padding:8px 12px;border:none;border-bottom:1px solid var(--border);font-size:13px;font-family:'Inter',sans-serif;outline:none;width:100%}
+.cc-list{overflow-y:auto;max-height:150px}
+.cc-item{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:13px;transition:.15s}
+.cc-item:hover{background:var(--bg3)}
+.cc-item .code{color:var(--muted);font-size:11px;margin-left:auto}
+.consent-box{margin-bottom:16px}
+.consent-label{display:flex;gap:10px;cursor:pointer;font-size:12px;color:var(--text2)}
+.consent-label input{flex-shrink:0;margin-top:2px;accent-color:var(--gold)}
+.consent-label a{color:var(--primary);font-weight:500}
+.btn-submit{width:100%;padding:13px;background:var(--primary);color:#fff;font-weight:700;font-size:15px;border:none;border-radius:10px;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.btn-submit:hover{background:#2d3150}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed}
+.already{text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+.already a{color:var(--primary);font-weight:600;text-decoration:none}
+
+/* ── FOOTER ── */
+footer{background:var(--primary);padding:40px 0;text-align:center;color:rgba(255,255,255,.4)}
+.footer-logo{font-size:20px;font-weight:800;color:#fff;margin-bottom:12px}
+.footer-logo span{color:var(--gold)}
+.footer-links{display:flex;justify-content:center;gap:24px;margin-bottom:16px}
+.footer-links a{font-size:13px;color:rgba(255,255,255,.4);text-decoration:none;transition:.2s}
+.footer-links a:hover{color:#fff}
+.footer-copy{font-size:12px}
+.disclaimer{font-size:11px;opacity:.5;line-height:1.6;max-width:680px;margin:16px auto 0}
+
+/* ── SUCCESS ── */
+.success-overlay{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.success-overlay.active{display:flex}
+.success-box{background:#fff;border-radius:20px;padding:48px 40px;text-align:center;max-width:400px}
+.success-icon{font-size:52px;margin-bottom:16px}
+.success-box h2{font-size:24px;font-weight:800;margin-bottom:10px}
+.success-box p{font-size:14px;color:var(--text2);line-height:1.65}
+
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr}
+  .hero-card{display:none}
+  .hybrid-grid{grid-template-columns:1fr}
+  .numbers-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr 1fr;gap:28px}
+  .steps::before{display:none}
+  .form-inner{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media(max-width:560px){
+  .field-row{grid-template-columns:1fr}
+  .hero-btns{flex-direction:column;align-items:flex-start}
+  .hero-proof{gap:20px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Coming<span>.</span></div>
+  <div class="nav-links">
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#modalidades">Modalidades</a>
+    <a href="#contacto">Contacto</a>
+    <a href="portal.html" class="nav-login">Acceder →</a>
+  </div>
+  <a href="#contacto" class="nav-cta">Enseñame cómo</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-tag"><span class="dot"></span> Sistema activo — operando en 12 mercados</div>
+        <h1>Tu capital trabajando.<span class="line2">Nosotros nos encargamos.</span></h1>
+        <p class="hero-desc">Coming combina inteligencia artificial con asesores expertos para hacer crecer tu capital en los mercados globales — cripto, forex, acciones y materias primas.</p>
+        <div class="hero-btns">
+          <a href="#contacto" class="btn-primary">Abrir mi cuenta →</a>
+          <a href="portal.html" class="btn-outline">Acceder al portal</a>
+        </div>
+        <div class="hero-proof">
+          <div class="proof-item">
+            <div class="proof-val">+<span class="g">3%</span></div>
+            <div class="proof-label">Rendimiento diario est.</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-val">50K<span class="g">+</span></div>
+            <div class="proof-label">Inversores activos</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-val">$<span class="g">20</span></div>
+            <div class="proof-label">Retiro mínimo</div>
+          </div>
+        </div>
+      </div>
+      <!-- HERO CARD (decorativo, datos animados) -->
+      <div class="hero-card">
+        <div class="hc-title">Tu cuenta Coming</div>
+        <div class="hc-balance" id="heroBalance">$12,840.00</div>
+        <div class="hc-sub">Balance actualizado</div>
+        <div class="hc-bars" id="heroBars"></div>
+        <div class="hc-metrics">
+          <div class="hc-metric">
+            <div class="hc-metric-val green" id="heroRoi">+18.4%</div>
+            <div class="hc-metric-label">ROI total</div>
+          </div>
+          <div class="hc-metric">
+            <div class="hc-metric-val gold" id="heroOps">47 ops</div>
+            <div class="hc-metric-label">Operaciones</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-section">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- MODALIDADES -->
+<section id="modalidades">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-tag">Modalidades</div>
+      <h2 class="section-title">Elegís cómo <span class="gold">invertir</span></h2>
+      <p class="section-desc">Dos modelos diseñados para distintos perfiles. Ambos acceden a los mismos mercados y la misma tecnología.</p>
+    </div>
+    <div class="hybrid-grid">
+      <div class="hybrid-card featured">
+        <div class="hybrid-badge">MÁS POPULAR</div>
+        <div class="hybrid-icon">🤖</div>
+        <div class="hybrid-title">Gestionado por IA</div>
+        <div class="hybrid-desc">La inteligencia artificial opera por vos las 24 horas. Analizá, ejecutá y cerrá posiciones automáticamente según tu perfil de riesgo.</div>
+        <div class="hybrid-features">
+          <div class="hf-item">Operación automática 24/7</div>
+          <div class="hf-item">Algoritmos de machine learning</div>
+          <div class="hf-item">Stop-loss y take-profit automáticos</div>
+          <div class="hf-item">Reportes en tiempo real</div>
+        </div>
+      </div>
+      <div class="hybrid-card">
+        <div class="hybrid-icon">👤</div>
+        <div class="hybrid-title">Con asesor personal</div>
+        <div class="hybrid-desc">Un asesor experto gestiona tu cuenta de forma activa, con comunicación directa y estrategia personalizada.</div>
+        <div class="hybrid-features">
+          <div class="hf-item">Asesor asignado exclusivo</div>
+          <div class="hf-item">Estrategia a medida</div>
+          <div class="hf-item">Comunicación directa</div>
+          <div class="hf-item">Revisión semanal de cartera</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<div class="numbers">
+  <div class="container">
+    <div class="numbers-grid">
+      <div class="num-col"><div class="num-val">50K<span class="s">+</span></div><div class="num-label">Inversores activos</div></div>
+      <div class="num-col"><div class="num-val">$20</div><div class="num-label">Retiro mínimo</div></div>
+      <div class="num-col"><div class="num-val">12</div><div class="num-label">Mercados globales</div></div>
+      <div class="num-col"><div class="num-val">24<span class="s">/7</span></div><div class="num-label">Operación continua</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="container text-center">
+    <div class="section-tag">Proceso</div>
+    <h2 class="section-title">Empezar es <span class="gold">simple</span></h2>
+    <p class="section-desc">Cuatro pasos para tener tu capital operando en los mercados globales.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-title">Completá el formulario</div><div class="step-desc">Dejá tus datos y un asesor te contacta en menos de 2 horas.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-title">Te abrimos la cuenta</div><div class="step-desc">Recibís tu número de cuenta y contraseña para acceder al portal.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-title">Depositás tu capital</div><div class="step-desc">Transferís el monto que querés invertir. Mínimo $250 USD.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-title">Empezás a operar</div><div class="step-desc">La IA o tu asesor toman el control. Vos solo monitoreás tus resultados.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<div class="form-section" id="contacto">
+  <div class="container">
+    <div class="form-inner">
+      <div>
+        <div class="section-tag">Contacto</div>
+        <h2 class="section-title">Abrí tu cuenta<br><span class="gold">hoy mismo</span></h2>
+        <p style="font-size:16px;color:var(--text2);line-height:1.65;margin-bottom:28px">Un asesor te contacta en menos de 2 horas para completar el proceso y asignarte tu cuenta de acceso al portal.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2)"><span style="color:var(--green);font-weight:700">✓</span> Sin cargos de apertura</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2)"><span style="color:var(--green);font-weight:700">✓</span> Retiro mínimo $20 USD</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2)"><span style="color:var(--green);font-weight:700">✓</span> Acceso al portal en 24hs</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2)"><span style="color:var(--green);font-weight:700">✓</span> Asesor personal asignado</div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Solicitar información</div>
+        <div class="form-card-sub">Completá tus datos y te contactamos.</div>
+        <form id="mainForm" onsubmit="submitForm(event)">
+          <div class="field-row">
+            <div class="field"><label>Nombre</label><input id="fNombre" placeholder="Carlos" required></div>
+            <div class="field"><label>Apellido</label><input id="fApellido" placeholder="García" required></div>
+          </div>
+          <div class="field"><label>Email</label><input id="fEmail" type="email" placeholder="carlos@email.com" required></div>
+          <div class="field">
+            <label>Teléfono</label>
+            <div class="phone-wrap">
+              <div class="cc-btn" id="ccBtn" onclick="toggleCC()">
+                <span id="ccFlag">🇦🇷</span>
+                <span id="ccCode">+54</span>
+                <span style="font-size:9px;color:var(--muted)">▼</span>
+                <div class="cc-dropdown" id="ccDropdown">
+                  <input class="cc-search" placeholder="Buscar país..." oninput="filterCC(this.value)" onclick="event.stopPropagation()">
+                  <div class="cc-list" id="ccList"></div>
+                </div>
+              </div>
+              <input id="fTelefono" placeholder="11 2345 6789" required style="flex:1">
+            </div>
+          </div>
+          <div class="consent-box">
+            <label class="consent-label">
+              <input type="checkbox" id="fConsent" required>
+              Acepto los <a href="#">Términos y Condiciones</a> y la <a href="#">Política de Privacidad</a>. Confirmo ser mayor de 18 años.
+            </label>
+          </div>
+          <button class="btn-submit" type="submit" id="submitBtn">Enseñame cómo →</button>
+        </form>
+        <div class="already">¿Ya tenés cuenta? <a href="portal.html">Ingresá al portal →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-logo">Coming<span>.</span></div>
+    <div class="footer-links">
+      <a href="#">Términos</a><a href="#">Privacidad</a><a href="#">Riesgo</a><a href="portal.html">Portal</a>
+    </div>
+    <div class="footer-copy">© 2025 Coming. Todos los derechos reservados.</div>
+    <div class="disclaimer">Los mercados financieros implican riesgos. El rendimiento pasado no garantiza resultados futuros. Invertí solo lo que estás dispuesto a perder. Coming no es una institución financiera regulada.</div>
+  </div>
+</footer>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon">✅</div>
+    <h2 id="successName">¡Gracias!</h2>
+    <p>Recibimos tu solicitud. Un asesor te va a contactar en menos de 2 horas para completar la apertura de tu cuenta.</p>
+  </div>
+</div>
+
+<script>
+var WORKER_URL = 'https://sieteia-hubspot.elvisrobertocaceres.workers.dev/';
+
+// ── COUNTRIES ──
+var COUNTRIES = [
+  {flag:'🇦🇷',name:'Argentina',code:'+54'},{flag:'🇵🇾',name:'Paraguay',code:'+595'},
+  {flag:'🇧🇷',name:'Brasil',code:'+55'},{flag:'🇧🇴',name:'Bolivia',code:'+591'},
+  {flag:'🇨🇱',name:'Chile',code:'+56'},{flag:'🇨🇴',name:'Colombia',code:'+57'},
+  {flag:'🇲🇽',name:'México',code:'+52'},{flag:'🇵🇪',name:'Perú',code:'+51'},
+  {flag:'🇺🇾',name:'Uruguay',code:'+598'},{flag:'🇻🇪',name:'Venezuela',code:'+58'},
+  {flag:'🇪🇨',name:'Ecuador',code:'+593'},{flag:'🇺🇸',name:'Estados Unidos',code:'+1'},
+  {flag:'🇪🇸',name:'España',code:'+34'},{flag:'🇨🇦',name:'Canadá',code:'+1'},
+];
+
+function renderCCList(filter) {
+  var list = document.getElementById('ccList');
+  var filtered = filter ? COUNTRIES.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()) || c.code.includes(filter)) : COUNTRIES;
+  list.innerHTML = filtered.map(c =>
+    '<div class="cc-item" onclick="selectCC(\'' + c.flag + '\',\'' + c.code + '\')">' + c.flag + ' ' + c.name + '<span class="code">' + c.code + '</span></div>'
+  ).join('');
+}
+function toggleCC() {
+  var dd = document.getElementById('ccDropdown');
+  dd.classList.toggle('open');
+  if (dd.classList.contains('open')) renderCCList('');
+}
+function selectCC(flag, code) {
+  document.getElementById('ccFlag').textContent = flag;
+  document.getElementById('ccCode').textContent = code;
+  document.getElementById('ccDropdown').classList.remove('open');
+}
+function filterCC(val) { renderCCList(val); }
+document.addEventListener('click', function(e) {
+  if (!document.getElementById('ccBtn').contains(e.target))
+    document.getElementById('ccDropdown').classList.remove('open');
+});
+
+// ── FORM ──
+(function() {
+  var p = new URLSearchParams(window.location.search);
+  var keys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid','mgid'];
+  var s = {};
+  try { s = JSON.parse(sessionStorage.getItem('coming_tracking')||'{}'); } catch(e){}
+  keys.forEach(k => { if (p.get(k)) s[k] = p.get(k); });
+  sessionStorage.setItem('coming_tracking', JSON.stringify(s));
+})();
+
+async function submitForm(e) {
+  e.preventDefault();
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  var payload = {
+    nombre: document.getElementById('fNombre').value.trim(),
+    apellido: document.getElementById('fApellido').value.trim(),
+    email: document.getElementById('fEmail').value.trim(),
+    phone: document.getElementById('ccCode').textContent + ' ' + document.getElementById('fTelefono').value.trim(),
+    fuente: 'Coming'
+  };
+  try {
+    var tracking = {};
+    try { tracking = JSON.parse(sessionStorage.getItem('coming_tracking')||'{}'); } catch(e){}
+    var res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign(payload, tracking))
+    });
+    var data = await res.json();
+    btn.disabled = false; btn.textContent = 'Enseñame cómo →';
+    if (res.ok || data.status === 'duplicate') {
+      document.getElementById('successName').textContent = '¡Gracias, ' + payload.nombre + '!';
+      document.getElementById('successOverlay').classList.add('active');
+      document.getElementById('mainForm').reset();
+      setTimeout(function(){ document.getElementById('successOverlay').classList.remove('active'); }, 6000);
+    } else {
+      alert('Hubo un problema. Por favor intentá nuevamente.');
+    }
+  } catch(err) {
+    btn.disabled = false; btn.textContent = 'Enseñame cómo →';
+    alert('Error de conexión. Por favor intentá nuevamente.');
+  }
+}
+
+// ── HERO CARD ANIMATION ──
+(function() {
+  var balance = 12840;
+  var ops = 47;
+  var roi = 18.4;
+  var bars = document.getElementById('heroBars');
+  var barData = [40,55,35,70,50,65,45,80,60,72];
+  bars.innerHTML = barData.map(function(h,i) {
+    return '<div class="hc-bar" style="height:' + h + '%;background:' + (h>50?'#34d399':'#f87171') + ';flex:1"></div>';
+  }).join('');
+  setInterval(function() {
+    balance += Math.floor(Math.random() * 40 - 5);
+    if (Math.random() < 0.3) { ops += 1; roi += 0.1; }
+    document.getElementById('heroBalance').textContent = '$' + balance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('heroOps').textContent = ops + ' ops';
+    document.getElementById('heroRoi').textContent = '+' + roi.toFixed(1) + '%';
+    // update bars
+    barData = barData.map(b => Math.max(10, Math.min(90, b + (Math.random()-0.48)*12)));
+    bars.innerHTML = barData.map(function(h) {
+      return '<div class="hc-bar" style="height:' + h + '%;background:' + (h>50?'#34d399':'#f87171') + ';flex:1"></div>';
+    }).join('');
+  }, 2500);
+})();
+
+// ── TICKER ──
+(function() {
+  var items = [
+    {sym:'BTC/USDT',price:'$65,240',chg:'+2.4%',up:true},
+    {sym:'ETH/USDT',price:'$3,182',chg:'+1.8%',up:true},
+    {sym:'ORO',price:'$2,331',chg:'-0.3%',up:false},
+    {sym:'EUR/USD',price:'1.0851',chg:'+0.1%',up:true},
+    {sym:'S&P 500',price:'5,284',chg:'+0.6%',up:true},
+    {sym:'AAPL',price:'$189.4',chg:'-0.5%',up:false},
+    {sym:'TSLA',price:'$175.2',chg:'+3.1%',up:true},
+    {sym:'PETRÓLEO',price:'$78.4',chg:'-0.9%',up:false},
+    {sym:'PLATA',price:'$27.8',chg:'+0.4%',up:true},
+    {sym:'XRP/USDT',price:'$0.521',chg:'+1.2%',up:true},
+  ];
+  var doubled = items.concat(items);
+  var track = document.getElementById('tickerTrack');
+  track.innerHTML = doubled.map(function(i) {
+    return '<div class="ticker-item"><span class="ticker-sym">' + i.sym + '</span>' + i.price +
+      ' <span class="' + (i.up?'ticker-up':'ticker-down') + '">' + i.chg + '</span></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

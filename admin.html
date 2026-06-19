@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coming — Panel Administrador</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6fa;--white:#ffffff;--border:#e2e6f0;
+  --text:#1a1d2e;--text2:#6b7280;--muted:#9ca3af;
+  --primary:#1a1d2e;--gold:#f0b429;--gold2:#fcd34d;
+  --green:#10b981;--red:#ef4444;--blue:#3b82f6;
+  --r:10px;--shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── LOGIN ── */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--primary)}
+.login-box{background:var(--white);border-radius:16px;padding:40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.login-logo{font-size:26px;font-weight:700;margin-bottom:8px;color:var(--primary)}
+.login-logo span{color:var(--gold)}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.login-box label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.login-box input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:.2s;color:var(--text);background:var(--bg)}
+.login-box input:focus{border-color:var(--gold)}
+.login-field{margin-bottom:16px}
+.btn-login{width:100%;padding:12px;background:var(--primary);color:#fff;font-weight:600;font-size:14px;border:none;border-radius:8px;cursor:pointer;margin-top:8px;font-family:'Inter',sans-serif;transition:.2s}
+.btn-login:hover{background:#2d3150}
+.login-err{font-size:12px;color:var(--red);margin-top:10px;text-align:center;display:none}
+
+/* ── APP SHELL ── */
+.app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--primary);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:20px;font-weight:700;color:#fff;padding:4px 12px 20px;letter-spacing:-.01em}
+.logo span{color:var(--gold)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,0.6);transition:.15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+.nav-item.active{background:rgba(240,180,41,0.15);color:var(--gold)}
+.nav-item svg{flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08)}
+.admin-badge{font-size:11px;color:rgba(255,255,255,0.4);padding:0 12px}
+
+.main{margin-left:220px;padding:32px;min-height:100vh}
+.page{display:none}
+.page.active{display:block}
+
+/* ── HEADER ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.page-title{font-size:22px;font-weight:700}
+.page-sub{font-size:13px;color:var(--text2);margin-top:2px}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:700;color:var(--text)}
+.stat-val.gold{color:var(--gold)}
+.stat-val.green{color:var(--green)}
+
+/* ── TABLE ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border)}
+.card-head h3{font-size:15px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 24px;text-align:left;background:var(--bg)}
+td{padding:12px 24px;border-bottom:1px solid var(--border);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.green{background:#d1fae5;color:#065f46}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.gold{background:#fef3c7;color:#92400e}
+.action-btns{display:flex;gap:6px}
+.btn-sm{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid;transition:.15s;font-family:'Inter',sans-serif}
+.btn-sm.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-sm.outline{background:transparent;color:var(--text);border-color:var(--border)}
+.btn-sm.outline:hover{border-color:var(--primary)}
+.btn-sm.gold{background:var(--gold);color:#000;border-color:var(--gold)}
+.btn-sm.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn-sm.danger:hover{background:var(--red);color:#fff}
+
+/* ── BTN ── */
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:#2d3150}
+.btn.gold{background:var(--gold);color:#000}
+.btn.gold:hover{background:var(--gold2)}
+
+/* ── MODAL ── */
+.modal{display:none;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px)}
+.modal.active{display:flex}
+.modal-box{background:var(--white);border-radius:14px;padding:32px;width:100%;max-width:480px;position:relative}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--bg);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:.2s;color:var(--text);background:var(--bg)}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.result-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-top:16px;font-size:13px;line-height:1.8}
+.result-box strong{font-size:15px;color:var(--primary)}
+
+/* ── CLIENT DETAIL ── */
+.detail-header{display:flex;align-items:center;gap:16px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:20px}
+.detail-avatar{width:52px;height:52px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--gold);flex-shrink:0}
+.detail-name{font-size:18px;font-weight:700}
+.detail-account{font-size:12px;color:var(--muted);margin-top:2px}
+.detail-capital{margin-left:auto;text-align:right}
+.detail-capital-val{font-size:24px;font-weight:700;color:var(--green)}
+.detail-capital-label{font-size:11px;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--primary);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;transform:translateY(80px);opacity:0;transition:.3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">Coming<span>.</span></div>
+    <div class="login-sub">Panel de Administración</div>
+    <div class="login-field">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" value="ADMIN" placeholder="ADMIN">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Ingresar</button>
+    <div class="login-err" id="loginErr">Credenciales incorrectas</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="sidebar">
+    <div class="logo">Coming<span>.</span></div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('clients',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clientes
+    </button>
+    <div class="sidebar-footer">
+      <div class="admin-badge">Administrador</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Resumen general de la plataforma</div>
+        </div>
+      </div>
+      <div class="stats" id="dashStats">
+        <div class="stat-card"><div class="stat-label">Clientes activos</div><div class="stat-val" id="statClientes">—</div></div>
+        <div class="stat-card"><div class="stat-label">Capital total</div><div class="stat-val gold" id="statCapital">—</div></div>
+        <div class="stat-card"><div class="stat-label">Operaciones abiertas</div><div class="stat-val blue" id="statTrades">—</div></div>
+        <div class="stat-card"><div class="stat-label">P&L total</div><div class="stat-val green" id="statPnl">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Últimos clientes registrados</h3></div>
+        <table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Capital</th><th>Fecha</th></tr></thead>
+        <tbody id="recentClients"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Clientes</div>
+          <div class="page-sub">Gestión de cuentas de clientes</div>
+        </div>
+        <button class="btn primary" onclick="openCreateModal()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuevo cliente
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Todos los clientes</h3><span id="clientCount" style="font-size:12px;color:var(--muted)"></span></div>
+        <table>
+          <thead><tr><th>Cuenta</th><th>Nombre</th><th>Email</th><th>Capital</th><th>Fecha</th><th>Acciones</th></tr></thead>
+          <tbody id="clientsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CLIENT DETAIL -->
+    <div class="page" id="page-detail">
+      <div class="page-header">
+        <button class="btn outline" onclick="showPage('clients',document.querySelector('.nav-item:nth-child(3)'))">← Volver</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn gold" onclick="openTxModal()">+ Transacción</button>
+          <button class="btn outline" onclick="openPwModal()">Cambiar contraseña</button>
+        </div>
+      </div>
+      <div class="detail-header" id="detailHeader"></div>
+      <div class="detail-grid">
+        <div class="card">
+          <div class="card-head"><h3>Transacciones</h3></div>
+          <table><thead><tr><th>Tipo</th><th>Monto</th><th>Descripción</th><th>Fecha</th></tr></thead>
+          <tbody id="detailTx"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Operaciones</h3></div>
+          <table><thead><tr><th>Activo</th><th>Dir.</th><th>Monto</th><th>Estado</th><th>P&L</th></tr></thead>
+          <tbody id="detailTrades"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CREAR CLIENTE -->
+<div class="modal" id="modalCreate">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalCreate')">×</button>
+    <div class="modal-title">Nuevo cliente</div>
+    <div class="modal-sub">El sistema genera el número de cuenta y contraseña automáticamente.</div>
+    <div class="field-row">
+      <div class="field"><label>Nombre</label><input id="cNombre" placeholder="Carlos"></div>
+      <div class="field"><label>Apellido</label><input id="cApellido" placeholder="García"></div>
+    </div>
+    <div class="field"><label>Email</label><input id="cEmail" type="email" placeholder="cliente@email.com"></div>
+    <div class="field-row">
+      <div class="field"><label>Capital inicial (USD)</label><input id="cCapital" type="number" placeholder="1000" min="0"></div>
+      <div class="field"><label>Contraseña (opcional)</label><input id="cPassword" placeholder="Auto-generada"></div>
+    </div>
+    <div class="result-box" id="createResult" style="display:none"></div>
+    <div class="modal-footer">
+      <button class="btn outline" onclick="closeModal('modalCreate')">Cancelar</button>
+      <button class="btn primary" onclick="createClient()">Crear cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TRANSACCIÓN -->
+<div class="modal" id="modalTx">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalTx')">×</button>
+    <div class="modal-title">Nueva transacción</div>
+    <div class="modal-sub" id="txClientName"></div>
+    <div class="field">
+      <label>Tipo</label>
+      <select id="txType">
+        <option value="deposit">Depósito</option>
+        <option value="withdrawal">Retiro</option>
+        <option value="profit">Profit manual</option>
+        <option value="loss">Pérdida manual</option>
+      </select>
+    </div>
+    <div class="field"><label>Monto (USD)</label><input id="txAmount" type="number" placeholder="500" min="0"></div>
+    <div class="field"><label>Descripción</label><input id="txDesc" placeholder="Descripción opcional"></div>
+    <div class="modal-footer">
+      <button class="btn outline" onclick="closeModal('modalTx')">Cancelar</button>
+      <button class="btn gold" onclick="doTransaction()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTRASEÑA -->
+<div class="modal" id="modalPw">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalPw')">×</button>
+    <div class="modal-title">Cambiar contraseña</div>
+    <div class="modal-sub">La nueva contraseña se entrega al cliente.</div>
+    <div class="field"><label>Nueva contraseña</label><input id="pwNew" placeholder="Mínimo 6 caracteres"></div>
+    <div class="modal-footer">
+      <button class="btn outline" onclick="closeModal('modalPw')">Cancelar</button>
+      <button class="btn primary" onclick="changePassword()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = 'https://coming-api.elvisrobertocaceres.workers.dev';
+var token = localStorage.getItem('coming_admin_token');
+var currentClientId = null;
+
+// ── INIT ──
+window.onload = function() {
+  if (token) {
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadDashboard();
+    loadClients();
+  }
+};
+
+// ── LOGIN ──
+async function doLogin() {
+  var u = document.getElementById('loginUser').value.trim();
+  var p = document.getElementById('loginPass').value;
+  document.getElementById('loginErr').style.display = 'none';
+  try {
+    var res = await fetch(API + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accountNumber: u, password: p })
+    });
+    var data = await res.json();
+    if (!res.ok || data.role !== 'admin') {
+      document.getElementById('loginErr').style.display = 'block';
+      return;
+    }
+    token = data.token;
+    localStorage.setItem('coming_admin_token', token);
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadDashboard();
+    loadClients();
+  } catch(e) {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+}
+
+// ── PAGES ──
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// ── DASHBOARD ──
+async function loadDashboard() {
+  try {
+    var res = await fetch(API + '/admin/clients', { headers: authHeaders() });
+    var clients = await res.json();
+    var totalCapital = clients.reduce(function(s,c){return s+c.capital}, 0);
+    document.getElementById('statClientes').textContent = clients.length;
+    document.getElementById('statCapital').textContent = '$' + totalCapital.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('statTrades').textContent = '—';
+    document.getElementById('statPnl').textContent = '—';
+    var tbody = document.getElementById('recentClients');
+    tbody.innerHTML = clients.slice(0,5).map(function(c){
+      return '<tr><td><code>' + c.account_number + '</code></td><td>' + c.nombre + ' ' + c.apellido + '</td><td>$' + c.capital.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td><td>' + c.created_at.slice(0,10) + '</td></tr>';
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+// ── CLIENTS ──
+async function loadClients() {
+  try {
+    var res = await fetch(API + '/admin/clients', { headers: authHeaders() });
+    var clients = await res.json();
+    document.getElementById('clientCount').textContent = clients.length + ' clientes';
+    var tbody = document.getElementById('clientsTable');
+    tbody.innerHTML = clients.map(function(c){
+      return '<tr>' +
+        '<td><code style="background:var(--bg);padding:2px 8px;border-radius:4px;font-size:12px">' + c.account_number + '</code></td>' +
+        '<td><strong>' + c.nombre + ' ' + c.apellido + '</strong></td>' +
+        '<td style="color:var(--text2)">' + (c.email || '—') + '</td>' +
+        '<td><strong style="color:var(--green)">$' + c.capital.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</strong></td>' +
+        '<td style="color:var(--muted)">' + c.created_at.slice(0,10) + '</td>' +
+        '<td><div class="action-btns">' +
+          '<button class="btn-sm primary" onclick="openDetail(' + c.id + ')">Ver</button>' +
+          '<button class="btn-sm gold" onclick="openTxModalFor(' + c.id + ',\'' + c.nombre + ' ' + c.apellido + '\')">+ Capital</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+// ── CLIENT DETAIL ──
+async function openDetail(id) {
+  currentClientId = id;
+  showPage('detail', null);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  try {
+    var res = await fetch(API + '/admin/clients/' + id, { headers: authHeaders() });
+    var d = await res.json();
+    // Header
+    var initials = d.nombre[0] + d.apellido[0];
+    document.getElementById('detailHeader').innerHTML =
+      '<div class="detail-avatar">' + initials + '</div>' +
+      '<div><div class="detail-name">' + d.nombre + ' ' + d.apellido + '</div>' +
+        '<div class="detail-account">Cuenta: <strong>' + d.account_number + '</strong> &nbsp;|&nbsp; Email: ' + (d.email||'—') + '</div>' +
+      '</div>' +
+      '<div class="detail-capital">' +
+        '<div class="detail-capital-val">$' + d.capital.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</div>' +
+        '<div class="detail-capital-label">Capital actual</div>' +
+        '<div style="font-size:11px;color:var(--muted);margin-top:2px">Inicial: $' + d.capital_inicial.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</div>' +
+      '</div>';
+    // Transactions
+    var txColors = {deposit:'green',withdrawal:'red',profit:'green',loss:'red',trade_open:'blue',fee:'gold'};
+    var txLabels = {deposit:'Depósito',withdrawal:'Retiro',profit:'Ganancia',loss:'Pérdida',trade_open:'Apertura trade',fee:'Comisión'};
+    document.getElementById('detailTx').innerHTML = d.transactions.length ? d.transactions.map(function(t){
+      return '<tr><td><span class="badge ' + (txColors[t.type]||'blue') + '">' + (txLabels[t.type]||t.type) + '</span></td>' +
+        '<td><strong>$' + t.amount.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</strong></td>' +
+        '<td style="color:var(--text2)">' + (t.description||'—') + '</td>' +
+        '<td style="color:var(--muted)">' + t.created_at.slice(0,16).replace('T',' ') + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">Sin transacciones</td></tr>';
+    // Trades
+    document.getElementById('detailTrades').innerHTML = d.trades.length ? d.trades.map(function(t){
+      var pnlColor = t.pnl >= 0 ? 'var(--green)' : 'var(--red)';
+      return '<tr><td><strong>' + t.asset + '</strong></td>' +
+        '<td><span class="badge ' + (t.direction==='buy'?'green':'red') + '">' + t.direction.toUpperCase() + '</span></td>' +
+        '<td>$' + t.amount.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td>' +
+        '<td><span class="badge ' + (t.status==='open'?'blue':'gold') + '">' + (t.status==='open'?'Abierta':'Cerrada') + '</span></td>' +
+        '<td style="color:' + pnlColor + ';font-weight:600">' + (t.status==='open'?'—':(t.pnl>=0?'+':'') + '$' + (t.pnl||0).toFixed(2)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Sin operaciones</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+// ── CREATE CLIENT ──
+function openCreateModal() {
+  document.getElementById('createResult').style.display = 'none';
+  document.getElementById('cNombre').value = '';
+  document.getElementById('cApellido').value = '';
+  document.getElementById('cEmail').value = '';
+  document.getElementById('cCapital').value = '';
+  document.getElementById('cPassword').value = '';
+  document.getElementById('modalCreate').classList.add('active');
+}
+
+async function createClient() {
+  var nombre = document.getElementById('cNombre').value.trim();
+  var apellido = document.getElementById('cApellido').value.trim();
+  var email = document.getElementById('cEmail').value.trim();
+  var capital = parseFloat(document.getElementById('cCapital').value) || 0;
+  var password = document.getElementById('cPassword').value.trim();
+  if (!nombre || !apellido) { showToast('Nombre y apellido son requeridos','error'); return; }
+  try {
+    var res = await fetch(API + '/admin/clients', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ nombre, apellido, email, capital, password: password || undefined })
+    });
+    var data = await res.json();
+    if (!res.ok) { showToast(data.error || 'Error al crear cliente','error'); return; }
+    var box = document.getElementById('createResult');
+    box.style.display = 'block';
+    box.innerHTML = '<div style="margin-bottom:8px;font-weight:600;color:var(--green)">✓ Cuenta creada exitosamente</div>' +
+      '<div>Número de cuenta: <strong>' + data.accountNumber + '</strong></div>' +
+      '<div>Contraseña: <strong>' + data.password + '</strong></div>' +
+      '<div>Capital asignado: <strong>$' + data.capital.toLocaleString('en-US',{minimumFractionDigits:2}) + '</strong></div>' +
+      '<div style="margin-top:8px;font-size:11px;color:var(--muted)">Entregá estas credenciales al cliente para que acceda al portal.</div>';
+    loadClients();
+    loadDashboard();
+  } catch(e) { showToast('Error de conexión','error'); }
+}
+
+// ── TRANSACTION ──
+function openTxModal() {
+  if (!currentClientId) return;
+  document.getElementById('txClientName').textContent = 'Cliente seleccionado';
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txDesc').value = '';
+  document.getElementById('modalTx').classList.add('active');
+}
+function openTxModalFor(id, name) {
+  currentClientId = id;
+  document.getElementById('txClientName').textContent = name;
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txDesc').value = '';
+  document.getElementById('modalTx').classList.add('active');
+}
+
+async function doTransaction() {
+  var type = document.getElementById('txType').value;
+  var amount = parseFloat(document.getElementById('txAmount').value);
+  var description = document.getElementById('txDesc').value.trim();
+  if (!amount || amount <= 0) { showToast('Ingresá un monto válido','error'); return; }
+  try {
+    var res = await fetch(API + '/admin/clients/' + currentClientId + '/transaction', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ type, amount, description })
+    });
+    var data = await res.json();
+    if (!res.ok) { showToast(data.error || 'Error','error'); return; }
+    closeModal('modalTx');
+    showToast('Transacción registrada correctamente','success');
+    loadClients();
+    loadDashboard();
+    if (document.getElementById('page-detail').classList.contains('active')) openDetail(currentClientId);
+  } catch(e) { showToast('Error de conexión','error'); }
+}
+
+// ── PASSWORD ──
+function openPwModal() {
+  document.getElementById('pwNew').value = '';
+  document.getElementById('modalPw').classList.add('active');
+}
+async function changePassword() {
+  var pw = document.getElementById('pwNew').value.trim();
+  if (pw.length < 6) { showToast('Mínimo 6 caracteres','error'); return; }
+  try {
+    var res = await fetch(API + '/admin/clients/' + currentClientId + '/password', {
+      method: 'PUT', headers: authHeaders(),
+      body: JSON.stringify({ password: pw })
+    });
+    if (!res.ok) { showToast('Error al cambiar contraseña','error'); return; }
+    closeModal('modalPw');
+    showToast('Contraseña actualizada','success');
+  } catch(e) { showToast('Error de conexión','error'); }
+}
+
+// ── HELPERS ──
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type||'');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+</script>
+</body>
+</html>
